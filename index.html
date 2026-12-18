@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nomad Class — Área de Membros</title>
+  <meta name="description" content="Área de membros do Nomad Class — vendas internacionais no TikTok Shop." />
+  <meta name="theme-color" content="#070707" />
+  <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="bg-aurora" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span></div>
+  <div class="bg-grain" aria-hidden="true"></div>
+
+  <!-- ===================== LOGIN ===================== -->
+  <section id="login" class="login">
+    <div class="login-art">
+      <div class="login-art-img" id="loginArt">
+        <video class="login-art-video" autoplay muted loop playsinline poster="assets/login-hero-v2.jpg">
+          <source src="assets/login-video.mp4" type="video/mp4" />
+          <source src="https://i.imgur.com/8qMie5t.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="login-art-overlay"></div>
+      <div class="login-art-content">
+        <a class="brand brand-lg" href="#"><span class="brand-mark"></span><span class="brand-name"><b data-brand="name">Nomad Class</b></span></a>
+        <div>
+          <span class="pill"><span class="pill-dot"></span>TikTok Shop internacional</span>
+          <h1 class="login-headline">Venda para o mundo.<br /><span class="text-gold">Receba em dólar.</span></h1>
+          <p class="login-sub">O método completo para operar no TikTok Shop fora do Brasil — da conta seller ao primeiro repasse em moeda forte.</p>
+          <div class="currency-row" id="currencyRow"></div>
+        </div>
+        <div class="login-proof" id="loginProof"></div>
+      </div>
+    </div>
+
+    <div class="login-panel">
+      <form class="login-card glass" id="loginForm" autocomplete="on">
+        <a class="brand brand-mobile" href="#"><span class="brand-mark"></span><span class="brand-name"><b data-brand="name">Nomad Class</b></span></a>
+        <h2>Bem-vindo de volta</h2>
+        <p class="muted">Acesse com o e-mail usado na compra.</p>
+
+        <label class="field">
+          <span>E-mail</span>
+          <div class="input-wrap"><i data-icon="mail" data-size="18"></i><input type="email" id="loginEmail" required value="mariana@email.com" placeholder="seu@email.com" /></div>
+        </label>
+        <label class="field">
+          <span>Senha <a href="#" class="link-sm">Esqueceu?</a></span>
+          <div class="input-wrap">
+            <i data-icon="lock" data-size="18"></i>
+            <input type="password" id="pwd" required value="nomadclass" placeholder="••••••••" />
+            <button type="button" class="pwd-toggle" id="pwdToggle" aria-label="Mostrar senha"><i data-icon="eye" data-size="18"></i></button>
+          </div>
+        </label>
+        <label class="check"><input type="checkbox" checked /><span></span>Manter conectado</label>
+
+        <button class="btn btn-gold btn-block btn-lg" type="submit" id="loginBtn"><span>Entrar na plataforma</span><i data-icon="arrowRight" data-size="18"></i></button>
+
+        <div class="secure"><i data-icon="shield" data-size="15"></i> Acesso exclusivo para alunos</div>
+        <p class="muted small center">Problemas para entrar? <a href="#" class="link" id="supportLink">Fale com o suporte</a></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== APP ===================== -->
+  <div id="app" class="app" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#/home"><span class="brand-mark"></span><span class="brand-name"><b data-brand="name">Nomad Class</b><small data-brand="signature">por Murilo &amp; Ingrid</small></span></a>
+
+      <nav class="nav" id="nav">
+        <p class="nav-label">Treinamento</p>
+        <a href="#/home" data-route="home"><i data-icon="home" data-size="19"></i><span>Início</span></a>
+        <a href="#/metodo" data-route="metodo"><i data-icon="layers" data-size="19"></i><span>O Método</span></a>
+        <a href="#/produtos" data-route="produtos"><i data-icon="trending" data-size="19"></i><span>Produtos</span><b class="count new">TOP</b></a>
+        <a href="#/calculadora" data-route="calculadora"><i data-icon="calculator" data-size="19"></i><span>Calculadora</span><b class="count new">NOVO</b></a>
+        <a href="#/roteiro" data-route="roteiro"><i data-icon="edit" data-size="19"></i><span>Roteiro Viral</span><b class="count new">NOVO</b></a>
+        <a href="#/headline" data-route="headline"><i data-icon="book" data-size="19"></i><span>Headline</span><b class="count new">NOVO</b></a>
+        <a href="#/materiais" data-route="materiais"><i data-icon="folder" data-size="19"></i><span>Materiais</span></a>
+        <p class="nav-label">Comunidade</p>
+        <a href="#/comunidade" data-route="comunidade"><i data-icon="users" data-size="19"></i><span>Comunidade</span><b class="count new">VIP</b></a>
+        <a href="#/mentorias" data-route="mentorias"><i data-icon="radio" data-size="19"></i><span>Mentorias</span><b class="pill-live">AO VIVO</b></a>
+        <a href="#/certificado" data-route="certificado"><i data-icon="award" data-size="19"></i><span>Certificado</span></a>
+        <a href="#/conta" data-route="conta"><i data-icon="settings" data-size="19"></i><span>Minha conta</span></a>
+        <a href="#/adm" data-route="adm" id="navAdm" hidden><i data-icon="shield" data-size="19"></i><span>ADM</span><b class="count new">ADMIN</b></a>
+      </nav>
+
+      <div class="side-card" id="sideCard"></div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="main">
+      <header class="topbar" id="topbar">
+        <button class="icon-btn mobile-only" id="menuBtn" aria-label="Menu"><i data-icon="menu" data-size="19"></i></button>
+        <button class="search-trigger" id="searchTrigger"><i data-icon="search" data-size="18"></i><span>Buscar aulas, módulos, materiais…</span><kbd>⌘K</kbd></button>
+        <div class="topbar-actions">
+          <div class="dropdown">
+            <button class="icon-btn" id="notifBtn" aria-label="Notificações"><i data-icon="bell" data-size="19"></i><span class="dot"></span></button>
+            <div class="dropdown-menu notif-menu glass" id="notifMenu"></div>
+          </div>
+          <div class="dropdown">
+            <button class="profile-btn" id="profileBtn">
+              <span class="avatar" id="topAvatar">MA</span>
+              <span class="profile-meta"><b id="topName">Mariana</b><small>Aluna Nomad Class</small></span>
+              <i data-icon="chevronDown" data-size="16"></i>
+            </button>
+            <div class="dropdown-menu profile-menu glass" id="profileMenu">
+              <a href="#/conta"><i data-icon="user" data-size="17"></i>Minha conta</a>
+              <a href="#/certificado"><i data-icon="award" data-size="17"></i>Certificado</a>
+              <a href="#" data-support><i data-icon="help" data-size="17"></i>Suporte</a>
+              <hr />
+              <button id="logoutBtn"><i data-icon="logout" data-size="17"></i>Sair</button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <div class="view" id="view"></div>
+    </main>
+
+    <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navegação rápida">
+      <a href="#/home" data-route="home"><i data-icon="home" data-size="19"></i><span>Início</span></a>
+      <a href="#/metodo" data-route="metodo"><i data-icon="layers" data-size="19"></i><span>Método</span></a>
+      <a href="#/produtos" data-route="produtos"><i data-icon="trending" data-size="19"></i><span>Produtos</span></a>
+      <a href="#/roteiro" data-route="roteiro"><i data-icon="edit" data-size="19"></i><span>Roteiro</span></a>
+      <button type="button" id="mobileMoreBtn"><i data-icon="menu" data-size="19"></i><span>Menu</span></button>
+    </nav>
+  </div>
+
+  <div class="cmdk" id="cmdk" hidden>
+    <div class="cmdk-backdrop" data-close></div>
+    <div class="cmdk-panel glass">
+      <div class="cmdk-input"><i data-icon="search" data-size="19"></i><input id="cmdkInput" placeholder="O que você quer aprender agora?" /><kbd>ESC</kbd></div>
+      <div class="cmdk-results" id="cmdkResults"></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script src="js/icons.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/products-real.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

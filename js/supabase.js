@@ -169,14 +169,29 @@
     },
 
     async authUser(email, password) {
-      if (this.status !== "connected") return null;
       try {
         const rows = await api(`nc_users?email=eq.${encodeURIComponent(email.toLowerCase())}&select=*`);
+        this.status = "connected";
         const u = rows?.[0];
-        if (!u || u.password !== password) return false;
-        return { email: u.email, name: u.name, role: u.role, isAdmin: Boolean(u.is_admin) };
+        if (!u) return { ok: false, reason: "not_found" };
+        const expected = u.password || "nomadclass2026k";
+        if (password !== expected) return { ok: false, reason: "wrong_password" };
+        return { ok: true, user: { email: u.email, name: u.name, role: u.role, isAdmin: Boolean(u.is_admin) } };
       } catch {
         return null;
+      }
+    },
+
+    async updateUserPassword(email, newPassword) {
+      if (!email || !newPassword) return false;
+      try {
+        await api(`nc_users?email=eq.${encodeURIComponent(email.toLowerCase())}`, {
+          method: "PATCH",
+          body: JSON.stringify({ password: newPassword }),
+        });
+        return true;
+      } catch {
+        return false;
       }
     },
 

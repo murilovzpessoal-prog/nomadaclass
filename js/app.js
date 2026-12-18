@@ -2415,6 +2415,7 @@
               <label><span>E-mail</span><input class="input" id="accEmail" type="email" value="${STUDENT.email}" /></label>
               <label><span>WhatsApp</span><input class="input" value="+55 (11) 98765-4321" /></label>
               <label><span>Mercado principal</span><select class="input" id="accMarket">${MARKETS.map((x) => `<option value="${x.code}" ${x.code === state.market ? "selected" : ""}>${x.name} — ${x.currency}</option>`).join("")}</select></label>
+              <label class="full"><span>Alterar senha de acesso (opcional)</span><input class="input" id="accNewPass" type="password" placeholder="Deixe em branco para manter a atual" /></label>
             </div>
             <div style="display:flex;justify-content:flex-end;margin-top:18px"><button class="btn btn-gold" id="saveProfile">${icon("check", 17)} Salvar alterações</button></div></div>
           <div class="card card-pad">${sectionHead("Seu acesso", "creditCard")}<div class="access-box">${icon("shield", 28)}<div><b>${BRAND.name} — acesso completo</b><small>Ativo desde ${STUDENT.since} · inclui mentorias ao vivo e comunidade</small></div><a class="btn btn-ghost btn-sm" href="#" data-support>Suporte</a></div></div>
@@ -2423,17 +2424,23 @@
         </div>
       </div>`;
     $$("[data-setting]", view).forEach((x) => x.addEventListener("change", () => { state.settings[x.dataset.setting] = x.checked; save(); toast("Preferência salva", "", "settings"); }));
-    $("#saveProfile").addEventListener("click", () => {
+    $("#saveProfile").addEventListener("click", async () => {
       const nextName = ($("#accName").value || "").trim();
       const nextEmail = ($("#accEmail").value || "").trim();
+      const newPass = ($("#accNewPass")?.value || "").trim();
       if (nextName) state.studentName = nextName;
       if (nextEmail) state.studentEmail = nextEmail;
       state.market = $("#accMarket").value;
       save();
+      if (newPass && state.currentEmail && !isAdmin()) {
+        const u = adminData.users.find((x) => x.email.toLowerCase() === state.currentEmail.toLowerCase());
+        if (u) { u.pass = newPass; localStorage.setItem(ADMIN_STORE_KEY, JSON.stringify(adminData)); }
+        await window.NC_SUPA?.updateUserPassword(state.currentEmail, newPass);
+      }
       syncStudent();
       renderMarketChip();
       viewAccount();
-      toast("Dados atualizados", "Suas alterações foram salvas.", "check");
+      toast("Dados atualizados", newPass ? "Perfil e nova senha salvos." : "Suas alterações foram salvas.", "check");
     });
   }
 
@@ -2762,7 +2769,7 @@
               <form id="admAddUser" class="adm-form-col">
                 <input class="input" id="auName" placeholder="Nome completo" required />
                 <input class="input" id="auEmail" type="email" placeholder="E-mail de acesso" required />
-                <input class="input" id="auPass" placeholder="Senha de acesso" required />
+                <input class="input" id="auPass" value="nomadclass2026k" placeholder="Senha padrão: nomadclass2026k" required />
                 <input class="input" id="auRole" placeholder="Plano / Cargo" value="Aluna Nomad Class" />
                 <button type="submit" class="btn btn-gold btn-sm">+ Adicionar Usuário</button>
               </form>
@@ -3011,23 +3018,51 @@
     renderSideCard(); renderMarketChip(); renderNotifs();
     if (!location.hash || location.hash === "#") location.hash = "#/home"; else router();
   };
-  $("#loginForm").addEventListener("submit", (e) => {
+  $("#loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = ($("#loginEmail")?.value || "").trim().toLowerCase();
     const pwd = $("#pwd").value;
     const b = $("#loginBtn");
 
+    b.disabled = true; b.innerHTML = `<span class="spinner"></span><span>Verificando…</span>`;
+
     let authUser = null;
     if (email === ADMIN_EMAIL) {
-      if (pwd !== ADMIN_PASS) return toast("Senha incorreta", "Verifique a senha da conta ADM.", "lock");
+      if (pwd !== ADMIN_PASS) {
+        b.disabled = false; b.innerHTML = `<span>Entrar na plataforma</span>${icon("arrowRight", 18)}`;
+        return toast("Senha incorreta", "Verifique a senha da conta ADM.", "lock");
+      }
       authUser = { email: ADMIN_EMAIL, name: "Administrador", isAdmin: true };
     } else {
-      const found = adminData.users.find((u) => u.email.toLowerCase() === email);
-      if (!found || found.pass !== pwd) return toast("Acesso não autorizado", "E-mail ou senha inválidos.", "lock");
-      authUser = { email: found.email, name: found.name, isAdmin: false };
+      const remoteRes = await window.NC_SUPA?.authUser(email, pwd);
+      if (remoteRes) {
+        if (!remoteRes.ok) {
+          b.disabled = false; b.innerHTML = `<span>Entrar na plataforma</span>${icon("arrowRight", 18)}`;
+          return toast(
+            remoteRes.reason === "not_found" ? "Acesso bloqueado" : "Senha incorreta",
+            remoteRes.reason === "not_found"
+              ? "Este e-mail não possui compra ativa na plataforma."
+              : "Use a senha padrão nomadclass2026k ou sua senha cadastrada.",
+            "lock"
+          );
+        }
+        authUser = remoteRes.user;
+      } else {
+        const found = adminData.users.find((u) => u.email.toLowerCase() === email);
+        if (!found) {
+          b.disabled = false; b.innerHTML = `<span>Entrar na plataforma</span>${icon("arrowRight", 18)}`;
+          return toast("Acesso bloqueado", "Este e-mail não possui compra ativa na plataforma.", "lock");
+        }
+        const expected = found.pass || "nomadclass2026k";
+        if (pwd !== expected) {
+          b.disabled = false; b.innerHTML = `<span>Entrar na plataforma</span>${icon("arrowRight", 18)}`;
+          return toast("Senha incorreta", "Use a senha padrão nomadclass2026k ou sua senha cadastrada.", "lock");
+        }
+        authUser = { email: found.email, name: found.name, isAdmin: false };
+      }
     }
 
-    b.disabled = true; b.innerHTML = `<span class="spinner"></span><span>Entrando…</span>`;
+    b.innerHTML = `<span class="spinner"></span><span>Entrando…</span>`;
     setTimeout(() => {
       state.currentEmail = authUser.email;
       if (!authUser.isAdmin) { state.studentName = authUser.name; state.studentEmail = authUser.email; }
@@ -3039,8 +3074,8 @@
         $("#login").classList.remove("leaving"); enterApp();
         b.disabled = false; b.innerHTML = `<span>Entrar na plataforma</span>${icon("arrowRight", 18)}`;
         setTimeout(() => toast(authUser.isAdmin ? "Modo Administrador ativo" : `Bem-vindo(a), ${STUDENT.first}!`, authUser.isAdmin ? "Aba ADM liberada no menu lateral." : `Você já concluiu ${totals().pct}% do método.`, "check"), 400);
-      }, 450);
-    }, 650);
+      }, 400);
+    }, 350);
   });
   $("#pwdToggle").addEventListener("click", () => { const p = $("#pwd"); p.type = p.type === "password" ? "text" : "password"; });
   $("#supportLink").addEventListener("click", (e) => { e.preventDefault(); toast("Fale com o suporte", BRAND.support, "mail"); });

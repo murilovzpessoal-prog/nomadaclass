@@ -2476,24 +2476,32 @@
           ? `<span class="badge badge-gold">Supabase: rode supabase-schema.sql</span>`
           : `<span class="badge">Modo Local</span>`;
 
+      const totalLessons = MODULES.reduce((a, x) => a + x.lessons.length, 0);
       view.innerHTML = `
         <div class="page-head">
           <div>
             <span class="eyebrow">Painel do Administrador</span>
             <h1>Controle total <span class="text-gold">Nomad Class</span></h1>
-            <p>Adicione, edite ou remova aulas, materiais, módulos, produtos, prompts e usuários diretamente pela plataforma.</p>
+            <p>Gerencie módulos, aulas, materiais, produtos, prompts e acessos de alunos em um só lugar.</p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <div class="adm-head-badges">
             ${supaBadge}
             <span class="badge badge-gold">${icon("shield", 14)} ${ADMIN_EMAIL}</span>
           </div>
         </div>
 
+        <div class="adm-kpis">
+          <div class="adm-kpi"><small>Módulos &amp; Aulas</small><b>${MODULES.length}</b><span>${totalLessons} aulas publicadas</span></div>
+          <div class="adm-kpi"><small>Produtos no catálogo</small><b>${PRODUCTS.length}</b><span>Sincronizados com a vitrine</span></div>
+          <div class="adm-kpi"><small>Prompts de IA</small><b>${adminData.prompts.length}</b><span>Ativos no Roteiro Viral</span></div>
+          <div class="adm-kpi"><small>Usuários liberados</small><b>${adminData.users.length + 1}</b><span>ADM + alunos cadastrados</span></div>
+        </div>
+
         <div class="adm-tabs" id="admTabs">
           <button type="button" class="adm-tab ${tab === "aulas" ? "active" : ""}" data-tab="aulas">${icon("play", 15)} Aulas &amp; Materiais</button>
-          <button type="button" class="adm-tab ${tab === "produtos" ? "active" : ""}" data-tab="produtos">${icon("trending", 15)} Produtos (${PRODUCTS.length})</button>
-          <button type="button" class="adm-tab ${tab === "prompts" ? "active" : ""}" data-tab="prompts">${icon("edit", 15)} Prompts (${adminData.prompts.length})</button>
-          <button type="button" class="adm-tab ${tab === "usuarios" ? "active" : ""}" data-tab="usuarios">${icon("users", 15)} Usuários (${adminData.users.length + 1})</button>
+          <button type="button" class="adm-tab ${tab === "produtos" ? "active" : ""}" data-tab="produtos">${icon("trending", 15)} Produtos</button>
+          <button type="button" class="adm-tab ${tab === "prompts" ? "active" : ""}" data-tab="prompts">${icon("edit", 15)} Prompts</button>
+          <button type="button" class="adm-tab ${tab === "usuarios" ? "active" : ""}" data-tab="usuarios">${icon("users", 15)} Usuários</button>
           <button type="button" class="adm-tab ${tab === "publicar" ? "active" : ""}" data-tab="publicar">${icon("download", 15)} Publicar / Backup</button>
         </div>
 
@@ -2503,94 +2511,135 @@
 
       if (tab === "aulas") {
         body.innerHTML = `
+          <div class="card adm-mod-toolbar">
+            <div class="amt-left">
+              <label class="adm-lbl" style="flex:1;min-width:240px">
+                <span>Módulo ativo</span>
+                <select class="input adm-select" id="admModSelect">${modOpts}</select>
+              </label>
+            </div>
+            <div class="amt-actions">
+              <button type="button" class="btn btn-gold btn-sm" id="admToggleNewMod">+ Novo Módulo</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="admToggleEditMod">${icon("edit", 14)} Editar Módulo</button>
+              <button type="button" class="btn btn-ghost btn-sm adm-danger" id="admDelMod">Excluir</button>
+            </div>
+          </div>
+
+          <form id="admNewModForm" class="card adm-collapse" hidden>
+            <div class="adm-box-head"><h4>Criar novo módulo</h4><button type="button" class="link-sm" id="admCloseNewMod">Fechar</button></div>
+            <div class="adm-form-row">
+              <label class="adm-lbl"><span>Nome do módulo</span><input class="input" id="nmTitle" placeholder="Ex: Escala Internacional" required /></label>
+              <label class="adm-lbl"><span>Subtítulo</span><input class="input" id="nmSub" placeholder="Descrição curta do módulo" /></label>
+            </div>
+            <div><button type="submit" class="btn btn-gold btn-sm">Criar Módulo</button></div>
+          </form>
+
+          ${m ? `
+          <div id="admEditModPanel" class="card adm-collapse" hidden>
+            <div class="adm-box-head"><h4>Editar Módulo ${m.num}</h4><button type="button" class="link-sm" id="admCloseEditMod">Fechar</button></div>
+            <div class="adm-form-row">
+              <label class="adm-lbl"><span>Título do módulo</span><input class="input" id="emTitle" value="${esc(m.title)}" /></label>
+              <label class="adm-lbl"><span>Subtítulo</span><input class="input" id="emSub" value="${esc(m.subtitle)}" /></label>
+            </div>
+            <div><button type="button" class="btn btn-gold btn-sm" id="admSaveMod">Salvar módulo</button></div>
+          </div>` : ""}
+
           <div class="adm-grid">
-            <div class="card card-pad adm-box">
-              <div class="adm-box-head">
-                <h3>Selecionar Módulo</h3>
-                <button type="button" class="btn btn-ghost btn-sm" id="admToggleNewMod">+ Novo Módulo</button>
-              </div>
-              <select class="input" id="admModSelect">${modOpts}</select>
-
-              <form id="admNewModForm" class="adm-subform" hidden>
-                <div class="adm-form-row">
-                  <input class="input" id="nmTitle" placeholder="Nome do novo módulo" required />
-                  <input class="input" id="nmSub" placeholder="Subtítulo curto" />
-                </div>
-                <button type="submit" class="btn btn-gold btn-sm">Criar Módulo</button>
-              </form>
-
+            <div class="adm-col-stack">
               ${m ? `
-              <div class="adm-divider"></div>
-              <h4>Editar módulo selecionado</h4>
-              <div class="adm-form-col">
-                <label class="adm-lbl"><span>Título do módulo</span><input class="input" id="emTitle" value="${esc(m.title)}" /></label>
-                <label class="adm-lbl"><span>Subtítulo</span><input class="input" id="emSub" value="${esc(m.subtitle)}" /></label>
-                <div class="adm-row-actions">
-                  <button type="button" class="btn btn-gold btn-sm" id="admSaveMod">Salvar módulo</button>
-                  <button type="button" class="btn btn-ghost btn-sm adm-danger" id="admDelMod">Excluir módulo</button>
+              <div class="card card-pad adm-box">
+                <div class="adm-box-head">
+                  <h3>+ Adicionar Aula</h3>
+                  <span class="badge badge-gold">Módulo ${m.num}</span>
                 </div>
+                <form id="admAddLesson" class="adm-form-col">
+                  <label class="adm-lbl"><span>Título da aula</span><input class="input" id="alTitle" placeholder="Ex: Como validar produtos no UK" required /></label>
+                  <div class="adm-form-row">
+                    <label class="adm-lbl"><span>Duração</span><input class="input" id="alDur" placeholder="14:20" value="10:00" /></label>
+                    <label class="adm-lbl"><span>Link do vídeo (.m3u8 ou embed)</span><input class="input" id="alVideo" placeholder="https://..." /></label>
+                  </div>
+                  <button type="submit" class="btn btn-gold">+ Publicar Aula no Módulo</button>
+                </form>
               </div>
 
-              <div class="adm-divider"></div>
-              <h4>Adicionar nova aula em “${esc(m.title)}”</h4>
-              <form id="admAddLesson" class="adm-form-col">
-                <input class="input" id="alTitle" placeholder="Título da aula" required />
-                <div class="adm-form-row">
-                  <input class="input" id="alDur" placeholder="Duração (ex: 14:20)" value="10:00" />
-                  <input class="input" id="alVideo" placeholder="Link do vídeo (.m3u8, YouTube, Vimeo...)" />
+              <div class="card card-pad adm-box">
+                <div class="adm-box-head">
+                  <h3>+ Adicionar Material</h3>
+                  <span class="badge">Link / Ferramenta</span>
                 </div>
-                <button type="submit" class="btn btn-gold btn-sm">+ Adicionar Aula</button>
-              </form>
-
-              <div class="adm-divider"></div>
-              <h4>Adicionar material (link) no módulo</h4>
-              <form id="admAddRes" class="adm-form-col">
-                <div class="adm-form-row">
-                  <input class="input" id="arTitle" placeholder="Nome do material" required />
-                  <input class="input" id="arTag" placeholder="Tag (ex: Ferramenta, PDF)" value="Ferramenta" />
-                </div>
-                <input class="input" id="arUrl" type="url" placeholder="https://..." required />
-                <button type="submit" class="btn btn-ghost btn-sm">+ Adicionar Material</button>
-              </form>` : ""}
+                <form id="admAddRes" class="adm-form-col">
+                  <div class="adm-form-row">
+                    <label class="adm-lbl"><span>Nome do material</span><input class="input" id="arTitle" placeholder="Ex: Planilha de Precificação" required /></label>
+                    <label class="adm-lbl"><span>Tag</span><input class="input" id="arTag" placeholder="Ferramenta, PDF..." value="Ferramenta" /></label>
+                  </div>
+                  <label class="adm-lbl"><span>URL do material</span><input class="input" id="arUrl" type="url" placeholder="https://..." required /></label>
+                  <button type="submit" class="btn btn-ghost">+ Adicionar Material</button>
+                </form>
+              </div>` : ""}
             </div>
 
-            <div class="card card-pad adm-box">
-              <h3>Aulas do Módulo ${m ? m.num : ""} (${m ? m.lessons.length : 0})</h3>
-              <div class="adm-list">
-                ${m && m.lessons.length ? m.lessons.map((l, idx) => `
-                  <div class="adm-item" data-lidx="${idx}">
-                    <div class="adm-item-fields">
-                      <div class="adm-form-row">
-                        <input class="input adm-l-title" value="${esc(l.title)}" placeholder="Título" />
-                        <input class="input adm-l-dur" value="${esc(l.duration)}" placeholder="Duração" style="max-width:110px" />
+            <div class="adm-col-stack">
+              <div class="card card-pad adm-box">
+                <div class="adm-box-head">
+                  <h3>Aulas do Módulo ${m ? m.num : ""}</h3>
+                  <span class="badge">${m ? m.lessons.length : 0} aulas</span>
+                </div>
+                <div class="adm-list">
+                  ${m && m.lessons.length ? m.lessons.map((l, idx) => `
+                    <div class="adm-row-card" data-lidx="${idx}">
+                      <div class="adm-row-top">
+                        <span class="adm-num">${String(idx + 1).padStart(2, "0")}</span>
+                        <div class="adm-row-meta">
+                          <b>${esc(l.title)}</b>
+                          <div class="adm-row-sub">
+                            <span>${icon("clock", 12)} ${esc(l.duration)}</span>
+                            ${l.video ? `<span class="adm-pill-ok">Vídeo vinculado</span>` : `<span class="adm-pill-warn">Sem vídeo</span>`}
+                          </div>
+                        </div>
+                        <div class="adm-row-btns">
+                          <button type="button" class="btn btn-ghost btn-sm adm-toggle-edit" data-idx="${idx}">Editar</button>
+                          <button type="button" class="btn btn-ghost btn-sm adm-danger adm-del-lesson" data-idx="${idx}">Excluir</button>
+                        </div>
                       </div>
-                      <input class="input adm-l-video" value="${esc(l.video || "")}" placeholder="Link do vídeo (.m3u8 ou embed)" />
-                    </div>
-                    <div class="adm-item-btns">
-                      <button type="button" class="btn btn-gold btn-sm adm-save-lesson" data-idx="${idx}">Salvar</button>
-                      <button type="button" class="btn btn-ghost btn-sm adm-danger adm-del-lesson" data-idx="${idx}">Excluir</button>
-                    </div>
-                  </div>`).join("") : `<p class="muted small">Nenhuma aula neste módulo.</p>`}
+                      <div class="adm-row-edit" hidden>
+                        <div class="adm-form-row">
+                          <label class="adm-lbl"><span>Título</span><input class="input adm-l-title" value="${esc(l.title)}" /></label>
+                          <label class="adm-lbl"><span>Duração</span><input class="input adm-l-dur" value="${esc(l.duration)}" /></label>
+                        </div>
+                        <label class="adm-lbl"><span>Link do vídeo (.m3u8 ou embed)</span><input class="input adm-l-video" value="${esc(l.video || "")}" placeholder="https://..." /></label>
+                        <div style="display:flex;justify-content:flex-end">
+                          <button type="button" class="btn btn-gold btn-sm adm-save-lesson" data-idx="${idx}">Salvar alterações</button>
+                        </div>
+                      </div>
+                    </div>`).join("") : `<p class="muted small">Nenhuma aula neste módulo ainda.</p>`}
+                </div>
               </div>
 
               ${m ? `
-              <div class="adm-divider"></div>
-              <h3>Materiais do Módulo (${(m.resources || []).length})</h3>
-              <div class="adm-list">
-                ${(m.resources || []).length ? (m.resources || []).map((r, ridx) => `
-                  <div class="adm-item adm-item-compact">
-                    <div style="min-width:0;flex:1">
-                      <b>${esc(r.title)}</b> <span class="badge badge-gold">${esc(r.tag || "LINK")}</span>
-                      <small class="muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.url)}</small>
-                    </div>
-                    <button type="button" class="btn btn-ghost btn-sm adm-danger adm-del-res" data-ridx="${ridx}">Remover</button>
-                  </div>`).join("") : `<p class="muted small">Nenhum material cadastrado neste módulo.</p>`}
+              <div class="card card-pad adm-box">
+                <div class="adm-box-head">
+                  <h3>Materiais do Módulo</h3>
+                  <span class="badge">${(m.resources || []).length} links</span>
+                </div>
+                <div class="adm-list">
+                  ${(m.resources || []).length ? (m.resources || []).map((r, ridx) => `
+                    <div class="adm-row-card adm-row-inline">
+                      <div class="adm-row-meta">
+                        <b>${esc(r.title)} <span class="badge badge-gold">${esc(r.tag || "LINK")}</span></b>
+                        <small class="muted adm-url-trim">${esc(r.url)}</small>
+                      </div>
+                      <button type="button" class="btn btn-ghost btn-sm adm-danger adm-del-res" data-ridx="${ridx}">Remover</button>
+                    </div>`).join("") : `<p class="muted small">Nenhum material cadastrado neste módulo.</p>`}
+                </div>
               </div>` : ""}
             </div>
           </div>`;
 
         $("#admModSelect").addEventListener("change", (e) => { modId = e.target.value; state.admModId = modId; save(); renderAdmin(); });
-        $("#admToggleNewMod").addEventListener("click", () => { const f = $("#admNewModForm"); f.hidden = !f.hidden; });
+        $("#admToggleNewMod").addEventListener("click", () => { $("#admNewModForm").hidden = !$("#admNewModForm").hidden; if ($("#admEditModPanel")) $("#admEditModPanel").hidden = true; });
+        $("#admCloseNewMod")?.addEventListener("click", () => { $("#admNewModForm").hidden = true; });
+        $("#admToggleEditMod")?.addEventListener("click", () => { if ($("#admEditModPanel")) $("#admEditModPanel").hidden = !$("#admEditModPanel").hidden; $("#admNewModForm").hidden = true; });
+        $("#admCloseEditMod")?.addEventListener("click", () => { if ($("#admEditModPanel")) $("#admEditModPanel").hidden = true; });
         $("#admNewModForm").addEventListener("submit", (e) => {
           e.preventDefault();
           const title = $("#nmTitle").value.trim(); if (!title) return;
@@ -2598,7 +2647,7 @@
           const num = String(MODULES.length + 1).padStart(2, "0");
           const id = "mod-" + Date.now();
           MODULES.push({ id, num, title, subtitle: sub, mentor: "murilo", about: sub, lessons: [], resources: [] });
-          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData();
+          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData("modules");
           modId = id; state.admModId = id; save();
           toast("Módulo criado", title, "check"); renderAdmin();
         });
@@ -2606,14 +2655,14 @@
           if (!m) return;
           m.title = $("#emTitle").value.trim() || m.title;
           m.subtitle = $("#emSub").value.trim();
-          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData();
+          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData("modules");
           toast("Módulo atualizado", m.title, "check"); renderAdmin();
         });
         $("#admDelMod")?.addEventListener("click", () => {
           if (!m || MODULES.length <= 1) return toast("Atenção", "Mantenha pelo menos 1 módulo.", "info");
           const idx = MODULES.indexOf(m);
           MODULES.splice(idx, 1);
-          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData();
+          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData("modules");
           modId = MODULES[0].id; state.admModId = modId; save();
           toast("Módulo removido", m.title, "check"); renderAdmin();
         });
@@ -2624,7 +2673,7 @@
           const duration = $("#alDur").value.trim() || "10:00";
           const video = $("#alVideo").value.trim();
           m.lessons.push(L(title, duration, { video }));
-          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData();
+          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData("modules");
           renderSideCard();
           toast("Aula adicionada", title, "check"); renderAdmin();
         });
@@ -2635,23 +2684,27 @@
           if (!title || !url) return;
           if (!Array.isArray(m.resources)) m.resources = [];
           m.resources.push({ title, tag: $("#arTag").value.trim() || "LINK", url });
-          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData();
+          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData("modules");
           toast("Material adicionado", title, "check"); renderAdmin();
         });
+        $$(".adm-toggle-edit").forEach((b) => b.addEventListener("click", () => {
+          const card = b.closest(".adm-row-card"), box = $(".adm-row-edit", card);
+          if (box) box.hidden = !box.hidden;
+        }));
         $$(".adm-save-lesson").forEach((b) => b.addEventListener("click", () => {
-          const idx = +b.dataset.idx, row = b.closest(".adm-item");
+          const idx = +b.dataset.idx, row = b.closest(".adm-row-card");
           if (!m || !m.lessons[idx]) return;
           m.lessons[idx].title = $(".adm-l-title", row).value.trim() || m.lessons[idx].title;
           m.lessons[idx].duration = $(".adm-l-dur", row).value.trim() || "10:00";
           m.lessons[idx].video = $(".adm-l-video", row).value.trim();
-          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData();
-          toast("Aula salva", m.lessons[idx].title, "check");
+          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData("modules");
+          toast("Aula salva", m.lessons[idx].title, "check"); renderAdmin();
         }));
         $$(".adm-del-lesson").forEach((b) => b.addEventListener("click", () => {
           const idx = +b.dataset.idx;
           if (!m || !m.lessons[idx]) return;
           const removed = m.lessons.splice(idx, 1)[0];
-          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData();
+          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData("modules");
           renderSideCard();
           toast("Aula removida", removed.title, "check"); renderAdmin();
         }));
@@ -2659,7 +2712,7 @@
           const ridx = +b.dataset.ridx;
           if (!m || !m.resources?.[ridx]) return;
           const removed = m.resources.splice(ridx, 1)[0];
-          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData();
+          adminData.modules = JSON.parse(JSON.stringify(MODULES)); saveAdminData("modules");
           toast("Material removido", removed.title, "check"); renderAdmin();
         }));
       }
@@ -2668,30 +2721,34 @@
         body.innerHTML = `
           <div class="adm-grid">
             <div class="card card-pad adm-box">
-              <h3>Adicionar novo produto</h3>
+              <h3>+ Adicionar Produto</h3>
               <form id="admAddProd" class="adm-form-col">
-                <input class="input" id="apName" placeholder="Nome do produto" required />
+                <label class="adm-lbl"><span>Nome do produto</span><input class="input" id="apName" placeholder="Ex: Sérum Vitamina C Glow" required /></label>
                 <div class="adm-form-row">
-                  <input class="input" id="apCat" placeholder="Categoria (ex: Beleza)" value="Moda" />
-                  <input class="input" id="apPrice" type="number" step="0.01" placeholder="Preço USD (ex: 29.90)" value="29.90" />
+                  <label class="adm-lbl"><span>Categoria</span><input class="input" id="apCat" placeholder="Beleza, Moda..." value="Moda" /></label>
+                  <label class="adm-lbl"><span>Preço (USD)</span><input class="input" id="apPrice" type="number" step="0.01" value="29.90" /></label>
                 </div>
                 <div class="adm-form-row">
-                  <input class="input" id="apSales" type="number" placeholder="Vendas/mês" value="3500" />
-                  <input class="input" id="apCreator" placeholder="Criador (@...)" value="nomadfinds" />
+                  <label class="adm-lbl"><span>Vendas/mês</span><input class="input" id="apSales" type="number" value="3500" /></label>
+                  <label class="adm-lbl"><span>Criador</span><input class="input" id="apCreator" value="nomadfinds" /></label>
                 </div>
-                <input class="input" id="apImg" placeholder="URL da imagem (ou assets/prod/serum.jpg)" value="assets/prod/serum.jpg" />
-                <input class="input" id="apHook" placeholder="Gancho (Hook) do vídeo" />
-                <button type="submit" class="btn btn-gold btn-sm">+ Adicionar Produto</button>
+                <label class="adm-lbl"><span>URL da imagem</span><input class="input" id="apImg" value="assets/prod/serum.jpg" /></label>
+                <label class="adm-lbl"><span>Gancho (Hook)</span><input class="input" id="apHook" placeholder="Ex: Mostre o resultado nos primeiros 2s" /></label>
+                <button type="submit" class="btn btn-gold">+ Publicar Produto</button>
               </form>
             </div>
             <div class="card card-pad adm-box">
-              <h3>Produtos cadastrados (${PRODUCTS.length})</h3>
+              <div class="adm-box-head">
+                <h3>Produtos cadastrados</h3>
+                <span class="badge">${PRODUCTS.length} itens</span>
+              </div>
               <div class="adm-list">
                 ${PRODUCTS.map((p, idx) => `
-                  <div class="adm-item adm-item-compact">
-                    <div style="min-width:0;flex:1">
+                  <div class="adm-row-card adm-row-inline">
+                    <img class="adm-prod-thumb" src="${esc(p.img || "assets/prod/serum.jpg")}" alt="" />
+                    <div class="adm-row-meta">
                       <b>${esc(p.name)}</b>
-                      <small class="muted" style="display:block">${esc(p.cat)} · US$ ${Number(p.price).toFixed(2)} · ${p.sales || 0} vendas</small>
+                      <small class="muted">${esc(p.cat)} · US$ ${Number(p.price).toFixed(2)} · ${p.sales || 0} vendas</small>
                     </div>
                     <button type="button" class="btn btn-ghost btn-sm adm-danger adm-del-prod" data-idx="${idx}">Excluir</button>
                   </div>`).join("")}
@@ -2717,13 +2774,13 @@
             angle: "Prova de uso no dia a dia.",
             why: ["Produto adicionado pelo ADM"],
           });
-          adminData.products = JSON.parse(JSON.stringify(PRODUCTS)); saveAdminData();
+          adminData.products = JSON.parse(JSON.stringify(PRODUCTS)); saveAdminData("products");
           toast("Produto adicionado", name, "check"); renderAdmin();
         });
         $$(".adm-del-prod").forEach((b) => b.addEventListener("click", () => {
           const idx = +b.dataset.idx;
           const removed = PRODUCTS.splice(idx, 1)[0];
-          adminData.products = JSON.parse(JSON.stringify(PRODUCTS)); saveAdminData();
+          adminData.products = JSON.parse(JSON.stringify(PRODUCTS)); saveAdminData("products");
           toast("Produto removido", removed?.name || "", "check"); renderAdmin();
         }));
       }
@@ -2732,26 +2789,31 @@
         body.innerHTML = `
           <div class="adm-grid">
             <div class="card card-pad adm-box">
-              <h3>Adicionar novo Prompt</h3>
+              <h3>+ Novo Prompt</h3>
               <form id="admAddPrompt" class="adm-form-col">
-                <input class="input" id="prTitle" placeholder="Título curto (ex: Hook estilo UGC)" required />
-                <select class="input" id="prTarget">
-                  <option value="Roteiro Viral">Roteiro Viral</option>
-                  <option value="Headline">Headline</option>
-                  <option value="Geral">Geral</option>
-                </select>
-                <textarea class="input" id="prText" rows="4" placeholder="Escreva o prompt completo..." required></textarea>
-                <button type="submit" class="btn btn-gold btn-sm">+ Adicionar Prompt</button>
+                <label class="adm-lbl"><span>Título do atalho</span><input class="input" id="prTitle" placeholder="Ex: Hook estilo UGC" required /></label>
+                <label class="adm-lbl"><span>Onde usar</span>
+                  <select class="input" id="prTarget">
+                    <option value="Roteiro Viral">Roteiro Viral</option>
+                    <option value="Headline">Headline</option>
+                    <option value="Geral">Geral</option>
+                  </select>
+                </label>
+                <label class="adm-lbl"><span>Texto do prompt</span><textarea class="input" id="prText" rows="4" placeholder="Escreva o prompt completo..." required></textarea></label>
+                <button type="submit" class="btn btn-gold">+ Salvar Prompt</button>
               </form>
             </div>
             <div class="card card-pad adm-box">
-              <h3>Prompts ativos (${adminData.prompts.length})</h3>
-              <p class="muted small" style="margin-bottom:10px">Os prompts salvos aqui aparecem como atalhos dentro do Roteiro Viral.</p>
+              <div class="adm-box-head">
+                <h3>Prompts ativos</h3>
+                <span class="badge">${adminData.prompts.length} prompts</span>
+              </div>
+              <p class="muted small">Os prompts salvos aqui aparecem como atalhos clicáveis no Roteiro Viral.</p>
               <div class="adm-list">
                 ${adminData.prompts.length ? adminData.prompts.map((p, idx) => `
-                  <div class="adm-item adm-item-compact">
-                    <div style="min-width:0;flex:1">
-                      <b>${esc(p.title)}</b> <span class="badge badge-gold">${esc(p.target)}</span>
+                  <div class="adm-row-card adm-row-inline">
+                    <div class="adm-row-meta">
+                      <b>${esc(p.title)} <span class="badge badge-gold">${esc(p.target)}</span></b>
                       <small class="muted" style="display:block;margin-top:4px">${esc(p.text)}</small>
                     </div>
                     <button type="button" class="btn btn-ghost btn-sm adm-danger adm-del-prompt" data-idx="${idx}">Excluir</button>
@@ -2765,13 +2827,13 @@
           const title = $("#prTitle").value.trim(), text = $("#prText").value.trim();
           if (!title || !text) return;
           adminData.prompts.unshift({ id: "pr-" + Date.now(), title, target: $("#prTarget").value, text });
-          saveAdminData();
+          saveAdminData("prompts");
           toast("Prompt salvo", title, "check"); renderAdmin();
         });
         $$(".adm-del-prompt").forEach((b) => b.addEventListener("click", () => {
           const idx = +b.dataset.idx;
           const removed = adminData.prompts.splice(idx, 1)[0];
-          saveAdminData();
+          saveAdminData("prompts");
           toast("Prompt removido", removed?.title || "", "check"); renderAdmin();
         }));
       }

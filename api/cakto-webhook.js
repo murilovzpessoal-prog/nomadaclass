@@ -43,8 +43,8 @@ module.exports = async function handler(req, res) {
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
 
-    // Validação opcional de secret configurado na Vercel (CAKTO_WEBHOOK_SECRET)
-    const expectedSecret = process.env.CAKTO_WEBHOOK_SECRET;
+    // Validação do secret do webhook da Cakto
+    const expectedSecret = process.env.CAKTO_WEBHOOK_SECRET || "196c7edf-69ec-43fd-bd03-b1f78215514f";
     if (expectedSecret) {
       const incomingSecret = body.secret || req.headers["x-cakto-secret"] || req.query?.secret;
       if (incomingSecret !== expectedSecret) {

@@ -174,8 +174,16 @@
         this.status = "connected";
         const u = rows?.[0];
         if (!u) return { ok: false, reason: "not_found" };
-        const expected = u.password || "nomadclass2026k";
-        if (password !== expected) return { ok: false, reason: "wrong_password" };
+        // Primeiro acesso (comprador liberado pela Cakto com senha vazia):
+        // aceita a senha padrão nomadclass2026k OU a senha nova (>= 6 chars) que o aluno escolher
+        if (!u.password) {
+          if (!password || password.length < 6) {
+            return { ok: false, reason: "short_password" };
+          }
+          await this.updateUserPassword(u.email, password);
+          return { ok: true, firstAccess: true, user: { email: u.email, name: u.name, role: u.role, isAdmin: Boolean(u.is_admin) } };
+        }
+        if (password !== u.password) return { ok: false, reason: "wrong_password" };
         return { ok: true, user: { email: u.email, name: u.name, role: u.role, isAdmin: Boolean(u.is_admin) } };
       } catch {
         return null;

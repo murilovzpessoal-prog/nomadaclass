@@ -2839,7 +2839,20 @@
       }
 
       if (tab === "usuarios") {
+        const webhookUrl = `${location.origin}/api/cakto-webhook`;
         body.innerHTML = `
+          <div class="card card-pad adm-box" style="margin-bottom:18px">
+            <div class="adm-box-head">
+              <h3>Webhook Automático da Cakto</h3>
+              <span class="badge badge-green">Liberação automática</span>
+            </div>
+            <p class="muted small">Cole esta URL na <b>Cakto → Configurações → Webhooks</b> (marque <code>purchase_approved</code> e <code>refunded</code>). Quem comprar é liberado na hora para entrar com o e-mail da compra.</p>
+            <div class="adm-form-row" style="grid-template-columns:1fr auto;align-items:center">
+              <input class="input" id="caktoWebhookInp" readonly value="${esc(webhookUrl)}" />
+              <button type="button" class="btn btn-gold btn-sm" id="copyWebhookBtn">${icon("file", 14)} Copiar URL</button>
+            </div>
+          </div>
+
           <div class="adm-grid">
             <div class="card card-pad adm-box">
               <h3>Adicionar novo usuário</h3>
@@ -2870,6 +2883,10 @@
             </div>
           </div>`;
 
+        $("#copyWebhookBtn")?.addEventListener("click", () => {
+          navigator.clipboard?.writeText($("#caktoWebhookInp").value).catch(() => {});
+          toast("URL copiada!", "Cole em Webhooks no painel da Cakto.", "check");
+        });
         $("#admAddUser").addEventListener("submit", (e) => {
           e.preventDefault();
           const name = $("#auName").value.trim(), email = $("#auEmail").value.trim().toLowerCase(), pass = $("#auPass").value;
@@ -3129,10 +3146,16 @@
         if (!remoteRes.ok) {
           b.disabled = false; b.innerHTML = `<span>Entrar na plataforma</span>${icon("arrowRight", 18)}`;
           return toast(
-            remoteRes.reason === "not_found" ? "Acesso bloqueado" : "Senha incorreta",
             remoteRes.reason === "not_found"
-              ? "Este e-mail não possui compra ativa na plataforma."
-              : "Use a senha padrão nomadclass2026k ou sua senha cadastrada.",
+              ? "Acesso bloqueado"
+              : remoteRes.reason === "short_password"
+                ? "Senha muito curta"
+                : "Senha incorreta",
+            remoteRes.reason === "not_found"
+              ? "Este e-mail não possui compra ativa na Cakto."
+              : remoteRes.reason === "short_password"
+                ? "Crie uma senha com pelo menos 6 caracteres ou use nomadclass2026k."
+                : "Use a senha padrão nomadclass2026k ou sua senha cadastrada.",
             "lock"
           );
         }

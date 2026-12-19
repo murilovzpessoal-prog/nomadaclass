@@ -31,7 +31,7 @@ const MODULES = [
     mentor: "murilo",
     about: "Passo a passo completo para criar e validar sua conta na Ucrânia sem erros de região, evitando bloqueios logo nos primeiros dias.",
     lessons: [
-      L("Sejam bem-vindos", "Em breve"),
+      L("Sejam bem-vindos", "06:15", { video: "https://d3pjuhbfoxhm7c.cloudfront.net/U1EM5K6Obk1rqaZ/2026/12/18/56e2cf5e-873f-4f2a-b2e0-9d6c29f4e746/56e2cf5e-873f-4f2a-b2e0-9d6c29f4e746-1080p.m3u8" }),
       L("O que você vai aprender", "09:40", { video: "https://d3pjuhbfoxhm7c.cloudfront.net/U1EM5K6Obk1rqaZ/2026/12/18/a88cec31-b1b1-455d-974e-25d87e94ca37/a88cec31-b1b1-455d-974e-25d87e94ca37-720p.m3u8" }),
       L("Criando conta no TikTok", "16:45", { video: "https://d3pjuhbfoxhm7c.cloudfront.net/U1EM5K6Obk1rqaZ/2026/12/18/2b3dc14b-dd3e-4737-b352-368207e39bfa/2b3dc14b-dd3e-4737-b352-368207e39bfa-1080p.m3u8" }),
     ],
@@ -140,8 +140,10 @@ const MODULES = [
     mentor: "ingrid",
     about: "Como montar e otimizar sua vitrine para transformar visualizações do perfil em vendas recorrentes todos os dias.",
     lessons: [
-      L("Como utilizar vitrine viral", "14:30"),
-      L("Vitrine viral", "12:15"),
+      { title: "Acesse abaixo a vitrine de produtos virais", duration: "PDF", type: "file", file: "assets/vitrine-produtos-virais.pdf" },
+    ],
+    resources: [
+      { title: "Vitrine Oficial de Produtos Validados (PDF)", tag: "PDF", url: "assets/vitrine-produtos-virais.pdf" },
     ],
   },
   {

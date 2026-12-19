@@ -449,7 +449,7 @@
               : `<div class="player-poster" style="${bg(coverOf(m))}"></div>
                  <div class="player-title"><small>Módulo ${m.num} · Aula ${pad(i + 1)}</small><h3>${lesson.title}</h3></div>
                  <div class="player-center">${isFile
-                   ? `<div class="file-hero"><div class="file-icon">${lesson.duration}</div><h3>${lesson.title}</h3><button class="btn btn-gold" data-dl="${esc(lesson.title)}">${icon("download", 17)} Baixar material</button></div>`
+                   ? `<div class="file-hero"><div class="file-icon">${lesson.duration}</div><h3>${lesson.title}</h3>${lesson.file ? `<a class="btn btn-gold" href="${esc(lesson.file)}" download="Vitrine-Produtos-Virais.pdf" target="_blank" rel="noopener">${icon("download", 17)} Baixar material</a>` : `<button class="btn btn-gold" data-dl="${esc(lesson.title)}">${icon("download", 17)} Baixar material</button>`}</div>`
                    : `<button class="big-play" id="bigPlay" aria-label="Assistir">${icon("play", 32)}</button>`}</div>
                  ${isFile ? "" : `<div class="player-foot">${portrait(mentor)}<span>com ${mentor.name}</span><span style="margin-left:auto">${icon("clock", 15)}</span><span>${lesson.duration}</span></div>`}`}
           </div>
@@ -530,7 +530,7 @@
         <h4>Neste módulo</h4><ul class="check-list">${m.lessons.map((l) => `<li>${icon("check", 16)} ${l.title}</li>`).join("")}</ul>
         <h4>Quem conduz</h4><div class="mentor-chip">${portrait(mentor)}<div><b>${mentor.name}</b><small>${mentor.role}</small></div></div></div>`,
       files: () => totalFilesCount
-        ? `${resources.map((r) => `<div class="file-row"><span class="f-badge">${esc(r.tag || "LINK")}</span><div><b>${esc(r.title)}</b><small>Módulo ${m.num} · ${m.title}</small></div><a class="btn btn-gold btn-sm" href="${esc(r.url)}" target="_blank" rel="noopener">${icon("chevronRight", 14)} Acessar</a></div>`).join("")}${files.map((f) => `<div class="file-row"><span class="f-badge">${f.duration}</span><div><b>${f.title}</b><small>Módulo ${m.num} · ${m.title}</small></div><button class="btn btn-ghost btn-sm" data-dl="${esc(f.title)}">${icon("download", 15)} Baixar</button></div>`).join("")}`
+        ? `${resources.map((r) => `<div class="file-row"><span class="f-badge">${esc(r.tag || "LINK")}</span><div><b>${esc(r.title)}</b><small>Módulo ${m.num} · ${m.title}</small></div><a class="btn btn-gold btn-sm" href="${esc(r.url)}" target="_blank" rel="noopener">${icon("chevronRight", 14)} Acessar</a></div>`).join("")}${files.map((f) => `<div class="file-row"><span class="f-badge">${f.duration}</span><div><b>${f.title}</b><small>Módulo ${m.num} · ${m.title}</small></div>${f.file ? `<a class="btn btn-gold btn-sm" href="${esc(f.file)}" download="Vitrine-Produtos-Virais.pdf" target="_blank" rel="noopener">${icon("download", 15)} Baixar</a>` : `<button class="btn btn-ghost btn-sm" data-dl="${esc(f.title)}">${icon("download", 15)} Baixar</button>`}</div>`).join("")}`
         : `<p class="muted">Este módulo não tem materiais extras. Veja a biblioteca completa em <a class="link" href="#/materiais">Materiais</a>.</p>`,
       comments: () => `
         <div class="composer"><span class="avatar dark round">${STUDENT.initials}</span><div class="composer-box"><textarea id="cmtInput" placeholder="Compartilhe uma dúvida ou insight sobre esta aula…"></textarea>

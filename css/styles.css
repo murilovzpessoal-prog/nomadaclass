@@ -2133,10 +2133,6 @@ select.input { -webkit-appearance: none; -moz-appearance: none; appearance: none
   .vso-loading { min-height: 260px; }
   .hl-loading { min-height: 300px; }
   .vs-plan { grid-template-columns: 1fr; }
-  .adm-grid { grid-template-columns: 1fr; }
-  .adm-form-row { grid-template-columns: 1fr; }
-  .adm-kpis { grid-template-columns: repeat(2, 1fr); }
-  .adm-mod-toolbar { flex-direction: column; align-items: stretch; }
 }
 
 /* ===== PAINEL ADM & PROMPT CHIPS ===== */
@@ -2208,3 +2204,13 @@ select.input { -webkit-appearance: none; -moz-appearance: none; appearance: none
 .adm-url-trim { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .adm-danger { color: #f87171 !important; border-color: rgba(248,113,113,.3) !important; }
 .adm-danger:hover { background: rgba(248,113,113,.12) !important; }
+
+@media (max-width: 960px) {
+  .adm-kpis { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .adm-grid { grid-template-columns: minmax(0, 1fr); }
+  .adm-form-row { grid-template-columns: minmax(0, 1fr); }
+  .adm-mod-toolbar { flex-direction: column; align-items: stretch; }
+  .amt-left .adm-lbl { min-width: 0 !important; }
+  .adm-row-top { flex-wrap: wrap; }
+  .adm-row-btns { width: 100%; justify-content: flex-end; }
+}

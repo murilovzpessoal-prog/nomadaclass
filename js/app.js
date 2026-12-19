@@ -2839,7 +2839,7 @@
       }
 
       if (tab === "usuarios") {
-        const webhookUrl = `${location.origin}/api/cakto-webhook`;
+        const webhookUrl = "https://yscsnfjrsslvpbhrimom.supabase.co/functions/v1/cakto-webhook";
         body.innerHTML = `
           <div class="card card-pad adm-box" style="margin-bottom:18px">
             <div class="adm-box-head">

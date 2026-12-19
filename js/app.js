@@ -772,7 +772,10 @@
 
   /* ===== GERADOR DE HEADLINE ===== */
   function viewHeadline() {
-    const allProds = (typeof REAL_PRODUCTS !== "undefined" && REAL_PRODUCTS.UK && REAL_PRODUCTS.UK.length)
+    const admProds = PRODUCTS.filter((p) => p.admAdded).map((p) => ({
+      id: p.id, name: p.name, cat: p.cat, creator: p.creator || "nomadfinds", revenue: "", sold: "", img: p.img || "assets/prod/serum.jpg",
+    }));
+    const realProds = (typeof REAL_PRODUCTS !== "undefined" && REAL_PRODUCTS.UK && REAL_PRODUCTS.UK.length)
       ? REAL_PRODUCTS.UK.map((p) => ({
           id: `hl-${p.rank}-${p.videoId}`,
           name: p.name,
@@ -783,6 +786,7 @@
           img: p.productThumb || p.thumb,
         }))
       : PRODUCTS.map((p) => ({ id: p.id, name: p.name, cat: p.cat, creator: p.creator, revenue: "", sold: "", img: p.img }));
+    const allProds = [...admProds, ...realProds];
 
     const COUNTRIES_HL = [
       { code: "UK", name: "Reino Unido", sub: "Inglês britânico · Cultura UK" },
@@ -1677,9 +1681,18 @@
     const localPrice = (usd, c) => c.currency === "JPY" ? Math.round((usd * c.rate) / 100) * 100 - 10 : c.currency === "MXN" ? Math.round(usd * c.rate / 10) * 10 - 1 : Math.ceil(usd * c.rate) - 0.01;
 
     const rank = () => {
+      const admList = PRODUCTS.filter((p) => p.admAdded).map((p, idx) => {
+        const price = localPrice(p.price, country);
+        const sales = Math.round(p.sales || 1500);
+        return {
+          ...p, rank: idx + 1, priceL: price,
+          viewsN: (p.views || 2.5) * 1e6, likesN: (p.likes || 0.25) * 1e6,
+          salesN: sales, revenue: sales * price,
+        };
+      });
       const real = typeof REAL_PRODUCTS !== "undefined" && REAL_PRODUCTS[country.code];
       if (real && real.length) {
-        return real.map((p) => {
+        const mapped = real.map((p) => {
           const id = `${country.code.toLowerCase()}-${p.rank}-${p.videoId}`;
           const shortTitle = p.name.split(",")[0].trim();
           const hook = `Mostre o caimento real de "${shortTitle}" nos primeiros 2 segundos, direto no corpo, sem introdução longa.`;
@@ -1717,6 +1730,7 @@
             isReal: true
           };
         });
+        return [...admList, ...mapped];
       }
       return PRODUCTS.map((p) => {
         const f = country.reach * (0.62 + (hash(p.id + country.code) % 70) / 100);
@@ -2690,6 +2704,7 @@
           const name = $("#apName").value.trim(); if (!name) return;
           PRODUCTS.unshift({
             id: "prod-" + Date.now(),
+            admAdded: true,
             img: $("#apImg").value.trim() || "assets/prod/serum.jpg",
             cat: $("#apCat").value.trim() || "Geral",
             name,
@@ -2931,6 +2946,8 @@
   function syncStudent() {
     const roleEl = $("#profileBtn .profile-meta small");
     const navAdm = $("#navAdm");
+    const topAdm = $("#topbarAdmBtn");
+    const menuAdm = $("#menuAdmBtn");
     if (isAdmin()) {
       STUDENT.name = "Administrador";
       STUDENT.first = "ADM";
@@ -2938,6 +2955,8 @@
       STUDENT.email = ADMIN_EMAIL;
       if (roleEl) roleEl.textContent = "Administrador";
       if (navAdm) navAdm.hidden = false;
+      if (topAdm) topAdm.hidden = false;
+      if (menuAdm) menuAdm.hidden = false;
     } else {
       const matched = adminData.users.find((u) => u.email.toLowerCase() === (state.currentEmail || "").toLowerCase());
       const activeName = state.studentName || matched?.name || "Mariana Alves";
@@ -2949,6 +2968,8 @@
       STUDENT.email = activeEmail;
       if (roleEl) roleEl.textContent = matched?.role || "Aluna Nomad Class";
       if (navAdm) navAdm.hidden = true;
+      if (topAdm) topAdm.hidden = true;
+      if (menuAdm) menuAdm.hidden = true;
     }
     $("#topAvatar").textContent = STUDENT.initials;
     $("#topName").textContent = STUDENT.first;
@@ -3015,8 +3036,15 @@
   const SESSION = "globalseller_session";
   const enterApp = () => {
     $("#login").hidden = true; $("#app").hidden = false;
-    renderSideCard(); renderMarketChip(); renderNotifs();
-    if (!location.hash || location.hash === "#") location.hash = "#/home"; else router();
+    syncStudent(); renderSideCard(); renderMarketChip(); renderNotifs();
+    if (!location.hash || location.hash === "#") {
+      location.hash = isAdmin() ? "#/adm" : "#/home";
+    } else if (isAdmin() && location.hash === "#/home" && !sessionStorage.getItem("adm_auto_done")) {
+      sessionStorage.setItem("adm_auto_done", "1");
+      location.hash = "#/adm";
+    } else {
+      router();
+    }
   };
   $("#loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -3081,8 +3109,11 @@
   $("#supportLink").addEventListener("click", (e) => { e.preventDefault(); toast("Fale com o suporte", BRAND.support, "mail"); });
   $("#logoutBtn").addEventListener("click", () => {
     localStorage.removeItem(SESSION);
+    sessionStorage.removeItem("adm_auto_done");
     delete state.currentEmail; save();
     $("#navAdm") && ($("#navAdm").hidden = true);
+    $("#topbarAdmBtn") && ($("#topbarAdmBtn").hidden = true);
+    $("#menuAdmBtn") && ($("#menuAdmBtn").hidden = true);
     cleanup.forEach((f) => f()); cleanup = [];
     $("#app").hidden = true; $("#login").hidden = false; closeDropdowns();
     history.replaceState(null, "", location.pathname);

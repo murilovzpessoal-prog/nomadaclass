@@ -43,9 +43,15 @@
     .bv-logo {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
-    .bv-logo .brand-mark { width: 38px; height: 38px; }
+    .bv-logo img {
+      height: 46px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 18px rgba(212,175,55,.28));
+    }
     .bv-status {
       display: inline-flex;
       align-items: center;
@@ -188,7 +194,7 @@
     <section class="bv-card glass">
       <div class="bv-top">
         <div class="bv-logo">
-          <span class="brand-mark"></span>
+          <img src="assets/logo-nc.png" alt="Nomad Class" />
           <span class="brand-name"><b>Nomad Class</b><small>por Murilo &amp; Ingrid</small></span>
         </div>
         <span class="bv-status"><i></i> Acesso liberado</span>

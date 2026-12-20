@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seja Bem-vindo — Nomad Class</title>
+  <meta name="description" content="Instruções de acesso à área de membros oficial da Nomad Class." />
+  <meta name="theme-color" content="#070707" />
+  <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .bv-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 18px;
+      position: relative;
+      z-index: 2;
+    }
+    .bv-card {
+      width: 100%;
+      max-width: 640px;
+      padding: 38px 36px;
+      border-radius: 24px;
+      border: 1px solid var(--border-gold);
+      background: linear-gradient(165deg, rgba(212,175,55,.09), rgba(14,12,10,.92) 45%), var(--bg-2);
+      box-shadow: 0 40px 100px -35px rgba(0,0,0,.85), 0 0 80px -30px rgba(212,175,55,.22);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .bv-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .bv-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bv-logo .brand-mark { width: 38px; height: 38px; }
+    .bv-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(34,197,94,.12);
+      border: 1px solid rgba(34,197,94,.3);
+      color: #4ade80;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .bv-status i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 10px #4ade80;
+      display: inline-block;
+    }
+    .bv-head h1 {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 4vw, 36px);
+      font-weight: 800;
+      letter-spacing: -.03em;
+      line-height: 1.12;
+      margin: 0 0 10px;
+    }
+    .bv-head p {
+      color: var(--text-2);
+      font-size: 15px;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .bv-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bv-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: rgba(0,0,0,.42);
+      border: 1px solid var(--border);
+    }
+    .bv-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: var(--grad);
+      color: #1a1306;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .bv-step-body { flex: 1; min-width: 0; }
+    .bv-step-body b {
+      display: block;
+      font-size: 14.5px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .bv-step-body span {
+      display: block;
+      font-size: 13.5px;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+    .bv-pass-box {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(212,175,55,.08);
+      border: 1px solid var(--border-gold);
+      flex-wrap: wrap;
+    }
+    .bv-pass-box code {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      color: var(--gold-200);
+    }
+    .bv-copy-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 9px;
+      background: rgba(212,175,55,.18);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-200);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .bv-copy-btn:hover { background: rgba(212,175,55,.3); color: #fff; }
+    .bv-cta {
+      width: 100%;
+      justify-content: center;
+      gap: 10px;
+      height: 54px;
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+    .bv-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .bv-foot a { color: var(--gold-300); font-weight: 600; }
+    @media (max-width: 600px) {
+      .bv-card { padding: 26px 20px; border-radius: 20px; }
+      .bv-step { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-aurora" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span></div>
+  <div class="bg-grain" aria-hidden="true"></div>
+
+  <main class="bv-wrap">
+    <section class="bv-card glass">
+      <div class="bv-top">
+        <div class="bv-logo">
+          <span class="brand-mark"></span>
+          <span class="brand-name"><b>Nomad Class</b><small>por Murilo &amp; Ingrid</small></span>
+        </div>
+        <span class="bv-status"><i></i> Acesso liberado</span>
+      </div>
+
+      <div class="bv-head">
+        <h1>Seja <span class="text-gold">bem-vindo(a)</span> à Nomad Class.</h1>
+        <p>Sua vaga foi confirmada e o seu e-mail já está liberado na plataforma. Siga os 3 passos abaixo para acessar todas as aulas e ferramentas:</p>
+      </div>
+
+      <div class="bv-steps">
+        <div class="bv-step">
+          <span class="bv-num">1</span>
+          <div class="bv-step-body">
+            <b>Acesse o site oficial da área de membros</b>
+            <span>Clique no botão dourado logo abaixo para abrir a página oficial de login da plataforma.</span>
+          </div>
+        </div>
+
+        <div class="bv-step">
+          <span class="bv-num">2</span>
+          <div class="bv-step-body">
+            <b>Digite o e-mail usado na sua compra</b>
+            <span>No campo <b>E-mail</b>, informe exatamente o mesmo e-mail que você preencheu no checkout da Cakto.</span>
+          </div>
+        </div>
+
+        <div class="bv-step">
+          <span class="bv-num">3</span>
+          <div class="bv-step-body">
+            <b>Entre com a senha padrão (ou crie a sua no 1º acesso)</b>
+            <span>Use a senha padrão abaixo para liberar seu acesso na hora — se preferir, no primeiro acesso você também pode digitar uma senha nova com no mínimo 6 caracteres.</span>
+            <div class="bv-pass-box">
+              <code id="bvDefaultPass">nomadclass2026k</code>
+              <button type="button" class="bv-copy-btn" id="bvCopyBtn">Copiar senha</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a class="btn btn-gold btn-lg bv-cta" href="./">
+        <span>Acessar site oficial agora</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+
+      <div class="bv-foot">
+        <span>Você pode alterar sua senha depois em <b>Minha conta</b>.</span>
+        <span>Suporte: <a href="mailto:suporte@nomadclass.com.br">suporte@nomadclass.com.br</a></span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const btn = document.getElementById("bvCopyBtn");
+    btn?.addEventListener("click", () => {
+      navigator.clipboard?.writeText("nomadclass2026k").catch(() => {});
+      btn.textContent = "Senha copiada!";
+      setTimeout(() => { btn.textContent = "Copiar senha"; }, 2200);
+    });
+  </script>
+</body>
+</html>
